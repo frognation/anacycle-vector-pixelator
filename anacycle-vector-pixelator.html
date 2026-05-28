@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANA Vector Pixelator</title>
+  <style>
+    @font-face {
+      font-family: "Modern Gothic Local";
+      src: url("fonts/ModernGothic-Black-trial.otf") format("opentype");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #111214;
+      --panel: #1b1d20;
+      --panel-2: #23262a;
+      --line: #343941;
+      --text: #f2f0eb;
+      --muted: #a7adb7;
+      --accent: #ff8200;
+      --accent-2: #28c3a5;
+      --danger: #ff5b68;
+      --radius: 8px;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 980px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #2b2f35;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0 12px;
+      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+    }
+
+    button:hover {
+      background: #343941;
+      border-color: #525965;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: #ff9b2f;
+      color: #17100a;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #243a38;
+      border-color: #2f6f63;
+      color: #dffdf5;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      background: #17191c;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+
+    .brand-mark span {
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand-mark span:nth-child(3n + 2) {
+      border-radius: 0;
+      background: #9d42ff;
+    }
+
+    .brand-mark span:nth-child(4n) {
+      transform: rotate(45deg) scale(0.78);
+      background: #d94db9;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 12px;
+      max-width: 440px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 344px minmax(620px, 1fr);
+      min-height: calc(100vh - 56px);
+    }
+
+    .controls {
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .control-section {
+      padding: 0 0 18px;
+      margin: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control-section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .control-section h2 {
+      margin: 0 0 12px;
+      color: #d9dee7;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .field.compact {
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    label,
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #121417;
+      color: var(--text);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #121417;
+      padding: 4px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #121417;
+      color: var(--muted);
+      padding: 7px 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 34px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .shape-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shape-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #121417;
+      color: #d7dce4;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 0 10px;
+    }
+
+    .range-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .range-value {
+      color: #f6d8b6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workspace {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(400px, 1fr) 210px;
+      background: #0f1012;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #15171a;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stats {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: 24px;
+      display: grid;
+      place-items: start center;
+    }
+
+    .stage {
+      width: min(100%, 1120px);
+      background: #000;
+      border: 1px solid #2a2e35;
+      box-shadow: var(--shadow);
+      line-height: 0;
+    }
+
+    .stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .code-panel {
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      padding: 12px 14px 14px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+    }
+
+    .code-panel textarea {
+      min-height: 140px;
+      height: 100%;
+      resize: none;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      color: #dde7e4;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 6px;
+      min-height: 18px;
+      align-items: center;
+    }
+
+    .swatches span {
+      width: 18px;
+      height: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .disabled {
+      opacity: 0.5;
+    }
+
+    @media (max-width: 1120px) {
+      body {
+        min-width: 0;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        max-height: 52vh;
+      }
+
+      .workspace {
+        grid-template-rows: auto minmax(360px, 1fr) 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="ANA Vector Pixelator">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <span>ANA Vector Pixelator</span>
+    </div>
+    <div id="status" class="status">Ready</div>
+  </header>
+
+  <main class="app">
+    <aside class="controls" aria-label="Controls">
+      <section class="control-section">
+        <h2>Source</h2>
+        <div class="field">
+          <label for="textInput">Text</label>
+          <textarea id="textInput" spellcheck="false">ANAcycle</textarea>
+        </div>
+        <div class="field">
+          <label for="fontFile">Font file</label>
+          <input id="fontFile" type="file" accept=".otf,.ttf,.woff,.woff2,font/*">
+          <div id="fontStatus" class="hint">Using bundled local font when available.</div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="frameWidth">Frame W</label>
+            <input id="frameWidth" type="number" min="320" max="4000" step="1" value="1024">
+          </div>
+          <div class="field">
+            <label for="frameHeight">Frame H</label>
+            <input id="frameHeight" type="number" min="120" max="2400" step="1" value="252">
+          </div>
+        </div>
+        <label class="checkline" for="autoFit">
+          <span>Auto fit text</span>
+          <input id="autoFit" type="checkbox" checked>
+        </label>
+        <div class="row" id="fitControls">
+          <div class="field">
+            <label for="padX">Pad X</label>
+            <input id="padX" type="number" min="0" max="400" step="1" value="28">
+          </div>
+          <div class="field">
+            <label for="padY">Pad Y</label>
+            <input id="padY" type="number" min="0" max="300" step="1" value="22">
+          </div>
+        </div>
+        <div id="manualControls">
+          <div class="row three">
+            <div class="field">
+              <label for="fontSize">Font px</label>
+              <input id="fontSize" type="number" min="8" max="1400" step="1" value="196">
+            </div>
+            <div class="field">
+              <label for="textX">X</label>
+              <input id="textX" type="number" min="-2000" max="4000" step="1" value="34">
+            </div>
+            <div class="field">
+              <label for="textY">Baseline</label>
+              <input id="textY" type="number" min="-2000" max="4000" step="1" value="208">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h2>Pixel Grid</h2>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="cellSize">Resolution</label>
+            <span id="cellSizeValue" class="range-value"></span>
+          </div>
+          <input id="cellSize" type="range" min="3" max="28" step="1" value="8">
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="threshold">Threshold</label>
+            <span id="thresholdValue" class="range-value"></span>
+          </div>
+          <input id="threshold" type="range" min="1" max="254" step="1" value="42">
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="shapeScale">Shape size</label>
+            <span id="shapeScaleValue" class="range-value"></span>
+          </div>
+          <input id="shapeScale" type="range" min="20" max="135" step="1" value="92">
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="jitter">Jitter</label>
+            <span id="jitterValue" class="range-value"></span>
+          </div>
+          <input id="jitter" type="range" min="0" max="60" step="1" value="10">
+        </div>
+        <label class="checkline" for="staggerRows">
+          <span>Stagger rows</span>
+          <input id="staggerRows" type="checkbox">
+        </label>
+      </section>
+
+      <section class="control-section">
+        <h2>Vector Shapes</h2>
+        <div class="field">
+          <div class="label">Use shapes</div>
+          <div id="shapeChecks" class="shape-list">
+            <label class="shape-option" for="shapeCircle">
+              <span>Circle</span>
+              <input id="shapeCircle" type="checkbox" data-shape="circle" checked>
+            </label>
+            <label class="shape-option" for="shapeRing">
+              <span>Ring</span>
+              <input id="shapeRing" type="checkbox" data-shape="ring" checked>
+            </label>
+            <label class="shape-option" for="shapeSquare">
+              <span>Square</span>
+              <input id="shapeSquare" type="checkbox" data-shape="square" checked>
+            </label>
+            <label class="shape-option" for="shapeSquareOutline">
+              <span>Square outline</span>
+              <input id="shapeSquareOutline" type="checkbox" data-shape="squareOutline" checked>
+            </label>
+            <label class="shape-option" for="shapeDiamond">
+              <span>Diamond</span>
+              <input id="shapeDiamond" type="checkbox" data-shape="diamond" checked>
+            </label>
+            <label class="shape-option" for="shapeDiamondOutline">
+              <span>Diamond outline</span>
+              <input id="shapeDiamondOutline" type="checkbox" data-shape="diamondOutline" checked>
+            </label>
+            <label class="shape-option" for="shapePlus">
+              <span>Plus</span>
+              <input id="shapePlus" type="checkbox" data-shape="plus" checked>
+            </label>
+            <label class="shape-option" for="shapeStar">
+              <span>Star</span>
+              <input id="shapeStar" type="checkbox" data-shape="star" checked>
+            </label>
+            <label class="shape-option" for="shapeDot">
+              <span>Dot</span>
+              <input id="shapeDot" type="checkbox" data-shape="dot" checked>
+            </label>
+          </div>
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="outlineMix">Outline mix</label>
+            <span id="outlineMixValue" class="range-value"></span>
+          </div>
+          <input id="outlineMix" type="range" min="0" max="100" step="1" value="35">
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="fieldDensity">Field density</label>
+            <span id="fieldDensityValue" class="range-value"></span>
+          </div>
+          <input id="fieldDensity" type="range" min="0" max="100" step="1" value="18">
+        </div>
+        <div class="field compact">
+          <div class="range-head">
+            <label for="fieldScale">Field size</label>
+            <span id="fieldScaleValue" class="range-value"></span>
+          </div>
+          <input id="fieldScale" type="range" min="8" max="75" step="1" value="30">
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h2>Color</h2>
+        <div class="field">
+          <label for="palette">Palette</label>
+          <select id="palette">
+            <option value="ana">ANA orange / violet</option>
+            <option value="fire">Fire</option>
+            <option value="mono">Mono</option>
+            <option value="cool">Cool</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div id="paletteSwatches" class="swatches" aria-hidden="true"></div>
+        <label class="checkline" for="solidColorOnly">
+          <span>Single color only</span>
+          <input id="solidColorOnly" type="checkbox">
+        </label>
+        <div class="row">
+          <div class="field">
+            <label for="backgroundColor">Background</label>
+            <input id="backgroundColor" type="color" value="#000000">
+          </div>
+          <div class="field">
+            <label for="customColor">Custom</label>
+            <input id="customColor" type="color" value="#ff8200">
+          </div>
+        </div>
+        <label class="checkline" for="transparentBg">
+          <span>Transparent SVG</span>
+          <input id="transparentBg" type="checkbox">
+        </label>
+        <div class="field">
+          <label for="seed">Seed</label>
+          <input id="seed" type="number" min="0" max="999999" step="1" value="24953920">
+        </div>
+      </section>
+
+      <section class="control-section">
+        <h2>Export</h2>
+        <div class="button-grid">
+          <button id="downloadSvg" class="primary" type="button">Download SVG</button>
+          <button id="copySvg" class="secondary" type="button">Copy SVG</button>
+          <button id="downloadPng" type="button">Download PNG</button>
+          <button id="randomSeed" type="button">Random seed</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="workspace" aria-label="Preview">
+      <div class="preview-toolbar">
+        <div class="toolbar-left">
+          <span id="stats" class="stats">0 vectors</span>
+        </div>
+        <div class="toolbar-right">
+          <button id="fitScreen" type="button">Fit preview</button>
+          <button id="resetDefaults" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <div id="stage" class="stage" aria-label="SVG preview"></div>
+      </div>
+      <div class="code-panel">
+        <div class="hint">SVG output</div>
+        <textarea id="svgOutput" readonly spellcheck="false"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="sampleCanvas" hidden></canvas>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const ids = [
+        "textInput", "frameWidth", "frameHeight", "autoFit", "padX", "padY",
+        "fontSize", "textX", "textY", "cellSize", "threshold", "shapeScale",
+        "jitter", "staggerRows", "outlineMix", "fieldDensity",
+        "fieldScale", "palette", "backgroundColor", "customColor",
+        "solidColorOnly", "transparentBg", "seed"
+      ];
+      const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+      const shapeInputs = [...document.querySelectorAll("[data-shape]")];
+      const sampleCanvas = $("sampleCanvas");
+      const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+      let activeFontFamily = "Modern Gothic Local";
+      let uploadedFontUrl = "";
+      let currentSvg = "";
+      let renderTimer = 0;
+
+      const defaults = {
+        textInput: "ANAcycle",
+        frameWidth: 1024,
+        frameHeight: 252,
+        autoFit: true,
+        padX: 28,
+        padY: 22,
+        fontSize: 196,
+        textX: 34,
+        textY: 208,
+        cellSize: 8,
+        threshold: 42,
+        shapeScale: 92,
+        jitter: 10,
+        staggerRows: false,
+        shapeTypes: [
+          "circle", "ring", "square", "squareOutline", "diamond",
+          "diamondOutline", "plus", "star", "dot"
+        ],
+        outlineMix: 35,
+        fieldDensity: 18,
+        fieldScale: 30,
+        palette: "ana",
+        backgroundColor: "#000000",
+        customColor: "#ff8200",
+        solidColorOnly: false,
+        transparentBg: false,
+        seed: 24953920
+      };
+
+      const palettes = {
+        ana: ["#ff8200", "#ff9d00", "#8d39ff", "#d94db9", "#ff5266"],
+        fire: ["#ff4e00", "#ff8a00", "#ffd166", "#ff5d73", "#b91748"],
+        mono: ["#f6f0e8", "#c8c8c8", "#8a8f98", "#ffffff", "#5f6670"],
+        cool: ["#19c7b5", "#5bd6ff", "#2f73ff", "#c05cff", "#f4f7ff"],
+        custom: ["#ff8200"]
+      };
+
+      function readSettings() {
+        return {
+          text: els.textInput.value || " ",
+          width: clampInt(els.frameWidth.value, 320, 4000),
+          height: clampInt(els.frameHeight.value, 120, 2400),
+          autoFit: els.autoFit.checked,
+          padX: clampInt(els.padX.value, 0, 400),
+          padY: clampInt(els.padY.value, 0, 300),
+          fontSize: clampInt(els.fontSize.value, 8, 1400),
+          textX: clampInt(els.textX.value, -2000, 4000),
+          textY: clampInt(els.textY.value, -2000, 4000),
+          cellSize: clampInt(els.cellSize.value, 3, 28),
+          threshold: clampInt(els.threshold.value, 1, 254),
+          shapeScale: clampInt(els.shapeScale.value, 20, 135) / 100,
+          jitter: clampInt(els.jitter.value, 0, 60) / 100,
+          staggerRows: els.staggerRows.checked,
+          shapeTypes: selectedShapes(),
+          outlineMix: clampInt(els.outlineMix.value, 0, 100) / 100,
+          fieldDensity: clampInt(els.fieldDensity.value, 0, 100) / 100,
+          fieldScale: clampInt(els.fieldScale.value, 8, 75) / 100,
+          palette: els.palette.value,
+          backgroundColor: els.backgroundColor.value,
+          customColor: els.customColor.value,
+          solidColorOnly: els.solidColorOnly.checked,
+          transparentBg: els.transparentBg.checked,
+          seed: clampInt(els.seed.value, 0, 999999)
+        };
+      }
+
+      function selectedShapes() {
+        return shapeInputs
+          .filter((input) => input.checked)
+          .map((input) => input.dataset.shape);
+      }
+
+      function clampInt(value, min, max) {
+        const parsed = Number.parseInt(value, 10);
+        if (Number.isNaN(parsed)) return min;
+        return Math.max(min, Math.min(max, parsed));
+      }
+
+      function scheduleRender() {
+        window.clearTimeout(renderTimer);
+        renderTimer = window.setTimeout(render, 24);
+      }
+
+      function setRangeLabels() {
+        $("cellSizeValue").textContent = `${els.cellSize.value}px`;
+        $("thresholdValue").textContent = els.threshold.value;
+        $("shapeScaleValue").textContent = `${els.shapeScale.value}%`;
+        $("jitterValue").textContent = `${els.jitter.value}%`;
+        $("outlineMixValue").textContent = `${els.outlineMix.value}%`;
+        $("fieldDensityValue").textContent = `${els.fieldDensity.value}%`;
+        $("fieldScaleValue").textContent = `${els.fieldScale.value}%`;
+      }
+
+      function updateControlState() {
+        $("fitControls").classList.toggle("disabled", !els.autoFit.checked);
+        $("manualControls").classList.toggle("disabled", els.autoFit.checked);
+        for (const id of ["padX", "padY"]) els[id].disabled = !els.autoFit.checked;
+        for (const id of ["fontSize", "textX", "textY"]) els[id].disabled = els.autoFit.checked;
+        els.palette.disabled = els.solidColorOnly.checked;
+      }
+
+      function updateSwatches(settings) {
+        const colors = getPalette(settings);
+        $("paletteSwatches").innerHTML = colors
+          .map((color) => `<span style="background:${escapeAttr(color)}"></span>`)
+          .join("");
+      }
+
+      function render() {
+        const settings = readSettings();
+        updateControlState();
+        setRangeLabels();
+        updateSwatches(settings);
+
+        const started = performance.now();
+        const result = buildSvg(settings);
+        currentSvg = result.svg;
+        $("stage").style.aspectRatio = `${settings.width} / ${settings.height}`;
+        $("stage").innerHTML = currentSvg;
+        $("svgOutput").value = currentSvg;
+        $("stats").textContent = `${result.vectorCount.toLocaleString()} vectors · ${settings.width}×${settings.height} · ${settings.cellSize}px grid`;
+        $("status").textContent = `Rendered in ${Math.round(performance.now() - started)}ms`;
+      }
+
+      function buildSvg(settings) {
+        sampleCanvas.width = settings.width;
+        sampleCanvas.height = settings.height;
+        sampleCtx.clearRect(0, 0, settings.width, settings.height);
+
+        const layout = drawTextSource(settings);
+        const imageData = sampleCtx.getImageData(0, 0, settings.width, settings.height);
+        const parts = [];
+        const meta = [
+          `Generated by ANA Vector Pixelator`,
+          `Source Figma node: ENG0EsSSOghGQlgbsXPn7z / 2495:3920`,
+          `Text: ${settings.text}`,
+          `Grid: ${settings.cellSize}px`,
+          `Shapes: ${settings.shapeTypes.join(", ") || "none"}`,
+          `Single color: ${settings.solidColorOnly ? settings.customColor : "off"}`
+        ].map((line) => `  ${line}`).join("\n");
+
+        parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${settings.width}" height="${settings.height}" viewBox="0 0 ${settings.width} ${settings.height}" shape-rendering="geometricPrecision">`);
+        parts.push(`<title>${escapeText(settings.text)} vector pixelation</title>`);
+        parts.push(`<metadata>\n${escapeText(meta)}\n</metadata>`);
+        if (!settings.transparentBg) {
+          parts.push(`<rect width="${settings.width}" height="${settings.height}" fill="${escapeAttr(settings.backgroundColor)}"/>`);
+        }
+        parts.push(`<g id="ana-vector-pixels">`);
+
+        let vectorCount = 0;
+        const cell = settings.cellSize;
+        const rows = Math.ceil(settings.height / cell);
+        const cols = Math.ceil(settings.width / cell);
+
+        for (let row = 0; row < rows; row += 1) {
+          const y = row * cell;
+          const rowShift = settings.staggerRows && row % 2 === 1 ? cell / 2 : 0;
+          for (let col = 0; col < cols; col += 1) {
+            const x = col * cell + rowShift;
+            if (x >= settings.width) continue;
+            const alpha = averageAlpha(imageData.data, settings.width, settings.height, x, y, cell);
+            const active = alpha >= settings.threshold;
+            const h = hashUnit(col, row, settings.seed);
+
+            if (!active) {
+              if (settings.fieldDensity <= 0 || h > settings.fieldDensity) continue;
+              const fieldShape = chooseShape(settings, h, 0, col, row);
+              if (!fieldShape) continue;
+              const cx = x + cell / 2 + jitterOffset(col, row, settings.seed + 101, settings.jitter, cell);
+              const cy = y + cell / 2 + jitterOffset(col, row, settings.seed + 202, settings.jitter, cell);
+              const color = colorFor(settings, h, x / settings.width, false);
+              const size = Math.max(0.8, cell * settings.fieldScale * (0.55 + h * 0.5));
+              parts.push(shapeSvg(fieldShape, cx, cy, size, color, 0.72, cell, false));
+              vectorCount += 1;
+              continue;
+            }
+
+            const alphaNorm = Math.max(0.24, Math.min(1, alpha / 255));
+            const cx = x + cell / 2 + jitterOffset(col, row, settings.seed + 303, settings.jitter, cell);
+            const cy = y + cell / 2 + jitterOffset(col, row, settings.seed + 404, settings.jitter, cell);
+            const size = cell * settings.shapeScale * (0.76 + alphaNorm * 0.28);
+            const color = colorFor(settings, h, x / settings.width, true);
+            const shape = chooseShape(settings, h, alphaNorm, col, row);
+            if (!shape) continue;
+            parts.push(shapeSvg(shape, cx, cy, size, color, 1, cell, true));
+            vectorCount += 1;
+          }
+        }
+
+        parts.push(`</g>`);
+        parts.push(`<desc>Text was sampled from ${Math.round(layout.fontSize)}px ${layout.fontFamily}; export contains SVG vector elements, not raster pixels.</desc>`);
+        parts.push(`</svg>`);
+        return { svg: parts.join("\n"), vectorCount };
+      }
+
+      function drawTextSource(settings) {
+        const fontFamily = `"${activeFontFamily}", "Modern Gothic Local", "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+        sampleCtx.save();
+        sampleCtx.fillStyle = "#000";
+        sampleCtx.textBaseline = "alphabetic";
+
+        let fontSize = settings.fontSize;
+        let x = settings.textX;
+        let baseline = settings.textY;
+
+        if (settings.autoFit) {
+          const fitted = fitText(settings, fontFamily);
+          fontSize = fitted.fontSize;
+          x = fitted.x;
+          baseline = fitted.baseline;
+        }
+
+        sampleCtx.font = `900 ${fontSize}px ${fontFamily}`;
+        sampleCtx.fillText(settings.text, x, baseline);
+        sampleCtx.restore();
+        return { fontSize, x, baseline, fontFamily };
+      }
+
+      function fitText(settings, fontFamily) {
+        const maxW = Math.max(24, settings.width - settings.padX * 2);
+        const maxH = Math.max(24, settings.height - settings.padY * 2);
+        let low = 8;
+        let high = 1400;
+
+        for (let i = 0; i < 18; i += 1) {
+          const mid = (low + high) / 2;
+          sampleCtx.font = `900 ${mid}px ${fontFamily}`;
+          const metrics = sampleCtx.measureText(settings.text);
+          const textHeight = metricsHeight(metrics, mid);
+          if (metrics.width <= maxW && textHeight <= maxH) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+
+        const fontSize = low;
+        sampleCtx.font = `900 ${fontSize}px ${fontFamily}`;
+        const metrics = sampleCtx.measureText(settings.text);
+        const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.78;
+        const descent = metrics.actualBoundingBoxDescent || fontSize * 0.18;
+        const textHeight = ascent + descent;
+        const x = (settings.width - metrics.width) / 2;
+        const top = (settings.height - textHeight) / 2;
+        const baseline = top + ascent;
+        return { fontSize, x, baseline };
+      }
+
+      function metricsHeight(metrics, fontSize) {
+        const measured = (metrics.actualBoundingBoxAscent || 0) + (metrics.actualBoundingBoxDescent || 0);
+        return measured || fontSize;
+      }
+
+      function averageAlpha(data, width, height, x, y, cell) {
+        const x0 = Math.max(0, Math.floor(x));
+        const y0 = Math.max(0, Math.floor(y));
+        const x1 = Math.min(width, Math.ceil(x + cell));
+        const y1 = Math.min(height, Math.ceil(y + cell));
+        const step = Math.max(1, Math.floor(cell / 4));
+        let total = 0;
+        let count = 0;
+
+        for (let yy = y0; yy < y1; yy += step) {
+          for (let xx = x0; xx < x1; xx += step) {
+            total += data[(yy * width + xx) * 4 + 3];
+            count += 1;
+          }
+        }
+        return count ? total / count : 0;
+      }
+
+      function chooseShape(settings, h, alphaNorm, col, row) {
+        const enabled = settings.shapeTypes;
+        if (!enabled.length) return null;
+        const preferred = alphaNorm > 0.92
+          ? ["circle", "circle", "ring", "square", "diamond", "plus", "star"]
+          : ["dot", "ring", "squareOutline", "diamondOutline", "circle", "star"];
+        const shapes = weightedShapePool(enabled, preferred);
+        let shape = shapes[Math.floor(h * shapes.length) % shapes.length];
+
+        const outlineRoll = hashUnit(col + 91, row + 37, settings.seed + 505);
+        const outline = outlineVariant(shape);
+        if (outline && enabled.includes(outline) && settings.outlineMix > outlineRoll) {
+          return outline;
+        }
+        return shape;
+      }
+
+      function weightedShapePool(enabled, preferred) {
+        const pool = [];
+        for (const shape of preferred) {
+          if (enabled.includes(shape)) pool.push(shape);
+        }
+        return pool.length ? pool : enabled;
+      }
+
+      function outlineVariant(shape) {
+        if (shape === "circle") return "ring";
+        if (shape === "square") return "squareOutline";
+        if (shape === "diamond") return "diamondOutline";
+        return null;
+      }
+
+      function shapeSvg(shape, cx, cy, size, color, opacity, cell, active) {
+        const s = round(size);
+        const half = s / 2;
+        const stroke = Math.max(0.75, Math.min(cell * 0.18, s * 0.16));
+        const attr = `fill="${escapeAttr(color)}" opacity="${round(opacity)}"`;
+        const strokeAttr = `fill="none" stroke="${escapeAttr(color)}" stroke-width="${round(stroke)}" opacity="${round(opacity)}" stroke-linecap="round" stroke-linejoin="round"`;
+
+        switch (shape) {
+          case "circle":
+            return `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(half)}" ${attr}/>`;
+          case "ring":
+            return `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(Math.max(half - stroke / 2, 0.5))}" ${strokeAttr}/>`;
+          case "square":
+            return `<rect x="${round(cx - half)}" y="${round(cy - half)}" width="${s}" height="${s}" ${attr}/>`;
+          case "squareOutline":
+            return `<rect x="${round(cx - half)}" y="${round(cy - half)}" width="${s}" height="${s}" ${strokeAttr}/>`;
+          case "diamond":
+            return `<polygon points="${diamondPoints(cx, cy, half)}" ${attr}/>`;
+          case "diamondOutline":
+            return `<polygon points="${diamondPoints(cx, cy, half)}" ${strokeAttr}/>`;
+          case "plus":
+            return `<path d="${plusPath(cx, cy, half)}" ${attr}/>`;
+          case "star":
+            return `<polygon points="${starPoints(cx, cy, half, Math.max(half * 0.46, 0.8), 5)}" ${attr}/>`;
+          case "dot":
+          default: {
+            const dotSize = active ? Math.max(half * 0.42, 0.9) : Math.max(half * 0.5, 0.65);
+            return `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(dotSize)}" ${attr}/>`;
+          }
+        }
+      }
+
+      function diamondPoints(cx, cy, r) {
+        return [
+          [cx, cy - r],
+          [cx + r, cy],
+          [cx, cy + r],
+          [cx - r, cy]
+        ].map(pointPair).join(" ");
+      }
+
+      function plusPath(cx, cy, r) {
+        const arm = r * 0.38;
+        const pts = [
+          [cx - arm, cy - r],
+          [cx + arm, cy - r],
+          [cx + arm, cy - arm],
+          [cx + r, cy - arm],
+          [cx + r, cy + arm],
+          [cx + arm, cy + arm],
+          [cx + arm, cy + r],
+          [cx - arm, cy + r],
+          [cx - arm, cy + arm],
+          [cx - r, cy + arm],
+          [cx - r, cy - arm],
+          [cx - arm, cy - arm]
+        ];
+        return `M ${pointPair(pts[0])} ` + pts.slice(1).map((p) => `L ${pointPair(p)}`).join(" ") + " Z";
+      }
+
+      function starPoints(cx, cy, outer, inner, points) {
+        const coords = [];
+        const total = points * 2;
+        for (let i = 0; i < total; i += 1) {
+          const radius = i % 2 === 0 ? outer : inner;
+          const angle = -Math.PI / 2 + (i / total) * Math.PI * 2;
+          coords.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius]);
+        }
+        return coords.map(pointPair).join(" ");
+      }
+
+      function pointPair(point) {
+        return `${round(point[0])},${round(point[1])}`;
+      }
+
+      function colorFor(settings, h, xNorm, active) {
+        const colors = getPalette(settings);
+        if (settings.solidColorOnly || settings.palette === "custom") return settings.customColor;
+        if (!active) {
+          return colors[Math.floor(h * colors.length) % colors.length];
+        }
+        if (settings.palette === "ana") {
+          if (xNorm > 0.36 && xNorm < 0.62) {
+            return h > 0.45 ? "#8d39ff" : "#d94db9";
+          }
+          if (h > 0.86) return "#d94db9";
+          if (h > 0.68) return "#ff5266";
+          return h > 0.32 ? "#ff8200" : "#ff9d00";
+        }
+        return colors[Math.floor(h * colors.length) % colors.length];
+      }
+
+      function getPalette(settings) {
+        if (settings.solidColorOnly || settings.palette === "custom") return [settings.customColor];
+        return palettes[settings.palette] || palettes.ana;
+      }
+
+      function jitterOffset(col, row, seed, amount, cell) {
+        if (amount <= 0) return 0;
+        return (hashUnit(col, row, seed) - 0.5) * cell * amount;
+      }
+
+      function hashUnit(x, y, seed) {
+        let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+        n = (n ^ (n >>> 13)) | 0;
+        n = Math.imul(n, 1274126177);
+        n = (n ^ (n >>> 16)) >>> 0;
+        return n / 4294967295;
+      }
+
+      function round(value) {
+        return Number.parseFloat(value).toFixed(2).replace(/\.?0+$/, "");
+      }
+
+      function escapeText(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function escapeAttr(text) {
+        return escapeText(text).replace(/"/g, "&quot;");
+      }
+
+      function download(filename, mime, content) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function copySvg() {
+        await navigator.clipboard.writeText(currentSvg);
+        $("status").textContent = "SVG copied";
+      }
+
+      function downloadPng() {
+        const settings = readSettings();
+        const svgBlob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = settings.width;
+          canvas.height = settings.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const pngUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = pngUrl;
+            a.download = "anacycle-vector-pixelation.png";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+          }, "image/png");
+        };
+        img.src = url;
+      }
+
+      function resetDefaults() {
+        for (const [id, value] of Object.entries(defaults)) {
+          const el = els[id];
+          if (!el) continue;
+          if (el.type === "checkbox") el.checked = Boolean(value);
+          else el.value = value;
+        }
+        const defaultShapes = new Set(defaults.shapeTypes);
+        for (const input of shapeInputs) {
+          input.checked = defaultShapes.has(input.dataset.shape);
+        }
+        scheduleRender();
+      }
+
+      function fitPreview() {
+        $("stageWrap").scrollTo({ left: 0, top: 0, behavior: "smooth" });
+      }
+
+      async function loadFontFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (uploadedFontUrl) URL.revokeObjectURL(uploadedFontUrl);
+        uploadedFontUrl = URL.createObjectURL(file);
+        activeFontFamily = "Modern Gothic Uploaded";
+        const face = new FontFace(activeFontFamily, `url(${uploadedFontUrl})`);
+        await face.load();
+        document.fonts.add(face);
+        $("fontStatus").textContent = `Using ${file.name}`;
+        scheduleRender();
+      }
+
+      for (const id of ids) {
+        els[id].addEventListener("input", scheduleRender);
+        els[id].addEventListener("change", scheduleRender);
+      }
+      for (const input of shapeInputs) {
+        input.addEventListener("change", scheduleRender);
+      }
+      $("fontFile").addEventListener("change", (event) => {
+        loadFontFile(event).catch(() => {
+          $("fontStatus").textContent = "Could not load that font file.";
+        });
+      });
+
+      $("downloadSvg").addEventListener("click", () => {
+        download("anacycle-vector-pixelation.svg", "image/svg+xml;charset=utf-8", currentSvg);
+      });
+      $("copySvg").addEventListener("click", () => {
+        copySvg().catch(() => {
+          $("svgOutput").focus();
+          $("svgOutput").select();
+          $("status").textContent = "Select the SVG output to copy";
+        });
+      });
+      $("downloadPng").addEventListener("click", downloadPng);
+      $("randomSeed").addEventListener("click", () => {
+        els.seed.value = Math.floor(Math.random() * 1000000);
+        scheduleRender();
+      });
+      $("resetDefaults").addEventListener("click", resetDefaults);
+      $("fitScreen").addEventListener("click", fitPreview);
+
+      document.fonts.ready.then(render).catch(render);
+      render();
+    })();
+  </script>
+</body>
+</html>

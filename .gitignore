@@ -1,0 +1,6 @@
+.DS_Store
+fonts/
+*.otf
+*.ttf
+*.woff
+*.woff2
